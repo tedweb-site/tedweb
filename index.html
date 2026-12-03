@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayZone - Free Online Games</title>
+<style>
+  /* ===== Change the site name/colors here ===== */
+  :root {
+    --bg: #0f0d12;
+    --header: rgba(16, 17, 22, 0.96);
+    --panel: #18161d;
+    --card: #1e1b24;
+    --input: #24202b;
+    --btn: #2c2835;
+    --line: rgba(255, 255, 255, 0.1);
+    --text: #ffffff;
+    --muted: rgba(255, 255, 255, 0.55);
+    --red: #e53935;
+    --red-dark: #c62828;
+    --orange: #ff9800;
+    --footer: #0b0c10;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  svg { display: block; }
+
+  /* ===== Header ===== */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    height: 60px;
+    background: var(--header);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 14px;
+  }
+  .btn-cat {
+    display: flex; align-items: center; gap: 10px;
+    height: 34px; padding: 0 14px;
+    background: var(--btn); color: #fff;
+    border: 1px solid var(--line); border-radius: 4px;
+    font-size: 11px; font-weight: 700;
+  }
+  .btn-cat:hover { border-color: var(--red); }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; white-space: nowrap; }
+  .logo-icon {
+    width: 26px; height: 26px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--orange), var(--red));
+    display: grid; place-items: center;
+    font-size: 15px; font-weight: 900; color: #111;
+  }
+  .logo span { color: var(--red); }
+  .search {
+    flex: 1; max-width: 300px;
+    display: flex; align-items: center; gap: 8px;
+    height: 32px; padding: 0 14px;
+    background: var(--input); border: 1px solid var(--line); border-radius: 9999px;
+    margin-left: 8px;
+  }
+  .search:focus-within { border-color: var(--red); }
+  .search input {
+    flex: 1; min-width: 0; background: none; border: 0; outline: 0;
+    color: #fff; font-size: 12px;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .spacer { flex: 1; }
+  .icon-btn {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    background: var(--btn); color: #fff;
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  .icon-btn:hover { border-color: var(--red); color: var(--red); }
+  .btn-signin {
+    display: flex; align-items: center; gap: 8px;
+    height: 34px; padding: 0 14px;
+    background: var(--btn); color: #fff;
+    border: 1px solid var(--line); border-radius: 4px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .btn-signin:hover { border-color: var(--red); color: var(--red); }
+
+  /* user menu (when signed in) */
+  .user { position: relative; display: none; }
+  .user.show { display: block; }
+  .user-btn {
+    display: flex; align-items: center; gap: 8px;
+    height: 34px; padding: 0 10px 0 4px;
+    background: var(--btn); color: #fff;
+    border: 1px solid var(--line); border-radius: 4px;
+    font-size: 11px; font-weight: 700;
+  }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 4px;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  }
+  .user-menu {
+    position: absolute; right: 0; top: 42px; width: 190px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px; display: none; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  }
+  .user-menu.open { display: block; }
+  .user-menu .who { padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  .user-menu .who b { display: block; font-size: 13px; }
+  .user-menu .who small { color: var(--muted); font-size: 11px; }
+  .user-menu button {
+    width: 100%; text-align: left; background: none; border: 0; color: #fff;
+    padding: 9px 10px; border-radius: 6px; font-size: 12px;
+  }
+  .user-menu button:hover { background: var(--btn); }
+  .user-menu button.danger { color: var(--red); }
+
+  /* ===== Categories drawer ===== */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 260px; z-index: 70;
+    background: var(--panel); border-right: 1px solid var(--line);
+    transform: translateX(-100%); transition: transform .25s;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: none; }
+  .drawer-head {
+    height: 60px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; border-bottom: 1px solid var(--line);
+  }
+  .drawer nav { overflow-y: auto; padding: 10px; }
+  .drawer nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  }
+  .drawer nav a:hover { background: var(--btn); color: var(--red); }
+  .drawer nav .emoji { width: 22px; text-align: center; }
+  .drawer nav .count { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+  /* ===== Main content ===== */
+  main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; min-height: 70vh; }
+  .section { margin-bottom: 30px; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; gap: 10px;
+  }
+  .section-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+  .page-title { font-size: 18px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); flex-shrink: 0; }
+  .view-all { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .view-all:hover { color: var(--red); }
+
+  /* bento grid like the original */
+  .bento {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 120px;
+    max-width: 560px; margin: 0 auto;
+  }
+  .bento .big { grid-column: span 2; grid-row: span 2; }
+  .row { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); max-width: 460px; margin: 0 auto; }
+  .row .card { height: 110px; }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .grid .card { aspect-ratio: 1; }
+
+  .card {
+    position: relative; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(135deg, #2c2835, #1e1b24);
+    border: 1px solid var(--line);
+    display: block;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--red); box-shadow: 0 8px 20px rgba(229,57,53,.25); }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card .fallback {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    padding: 10px; text-align: center; font-size: 13px; font-weight: 800;
+  }
+  .card .title {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 22px 8px 8px; font-size: 11px; font-weight: 700;
+    background: linear-gradient(transparent, rgba(0,0,0,.85));
+    opacity: 0; transition: opacity .15s;
+  }
+  .card:hover .title { opacity: 1; }
+  .badge {
+    position: absolute; left: 8px; bottom: 8px; z-index: 2;
+    background: var(--red); color: #fff; font-size: 9px; font-weight: 800;
+    padding: 2px 6px; border-radius: 4px;
+  }
+  .badge.top { background: var(--orange); color: #111; }
+  .card:hover .badge { opacity: 0; }
+
+  .genres { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .genre {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--line);
+    font-size: 12px; font-weight: 700;
+  }
+  .genre:hover { border-color: var(--red); color: var(--red); }
+  .genre .count { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 600; }
+
+  .welcome {
+    margin-bottom: 20px; padding: 14px 16px; border-radius: 10px;
+    background: linear-gradient(90deg, rgba(229,57,53,.18), rgba(255,152,0,.08));
+    border: 1px solid rgba(229,57,53,.35);
+    font-size: 13px;
+  }
+  .empty-state {
+    text-align: center; color: var(--muted); font-size: 13px;
+    padding: 50px 20px; border: 1px dashed var(--line); border-radius: 14px;
+  }
+
+  /* ===== Game player page ===== */
+  .player-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .player-top h1 { font-size: 18px; flex: 1; min-width: 150px; }
+  .pill {
+    display: flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 12px;
+    background: var(--btn); color: #fff;
+    border: 1px solid var(--line); border-radius: 4px;
+    font-size: 11px; font-weight: 700;
+  }
+  .pill:hover { border-color: var(--red); color: var(--red); }
+  .pill.on { border-color: var(--orange); color: var(--orange); }
+  .player {
+    position: relative; width: 100%; max-width: 900px; aspect-ratio: 16/9; margin: 0 auto;
+    background: #000; border-radius: 8px; overflow: hidden; border: 1px solid var(--line);
+  }
+  .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; border-radius: 8px; }
+  .credit { max-width: 900px; margin: 8px auto 0; font-size: 12px; color: var(--muted); }
+  .credit a { text-decoration: underline; }
+  .credit a:hover { color: var(--red); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; max-width: 900px; margin: 12px auto 26px; }
+  .tags a {
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 9999px;
+    background: var(--card); border: 1px solid var(--line);
+  }
+  .tags a:hover { border-color: var(--red); color: var(--red); }
+
+  /* ===== Footer ===== */
+  footer { background: var(--footer); color: rgba(255,255,255,.7); font-size: 12px; border-top: 1px solid var(--line); }
+  .foot-inner {
+    max-width: 1100px; margin: 0 auto; padding: 34px 16px;
+    display: grid; gap: 26px; grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+  .foot-inner h4 { color: #fff; font-size: 12px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .foot-inner p { line-height: 1.6; margin-top: 10px; }
+  .foot-inner a { display: block; margin-bottom: 8px; }
+  .foot-inner a:hover { color: var(--red); }
+  .copy { text-align: center; padding: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+
+  /* ===== Sign in / Sign up modal ===== */
+  .modal-wrap {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-wrap.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 380px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 26px 24px; position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    animation: pop .2s ease;
+  }
+  @keyframes pop { from { transform: scale(.95); opacity: 0; } }
+  .modal .close {
+    position: absolute; top: 12px; right: 12px;
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--btn); border: 1px solid var(--line); color: #fff; font-size: 16px;
+  }
+  .modal .logo { justify-content: center; margin-bottom: 6px; }
+  .modal .sub { text-align: center; color: var(--muted); font-size: 12px; margin-bottom: 18px; }
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: var(--input); border-radius: 8px; padding: 4px; margin-bottom: 18px;
+  }
+  .tabs button {
+    height: 32px; border: 0; border-radius: 6px; background: none;
+    color: var(--muted); font-size: 12px; font-weight: 700;
+  }
+  .tabs button.active { background: var(--red); color: #fff; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .field .box {
+    display: flex; align-items: center;
+    height: 40px; padding: 0 12px;
+    background: var(--input); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .field .box:focus-within { border-color: var(--red); }
+  .field input {
+    flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff; font-size: 13px;
+  }
+  .field .eye { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .opts { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin: 4px 0 16px; }
+  .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opts input { accent-color: var(--red); }
+  .opts a:hover { color: var(--red); }
+  .submit {
+    width: 100%; height: 42px; border: 0; border-radius: 8px;
+    background: var(--red); color: #fff; font-size: 13px; font-weight: 800;
+  }
+  .submit:hover { background: var(--red-dark); }
+  .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; margin: 14px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .guest {
+    width: 100%; height: 40px; border-radius: 8px;
+    background: var(--btn); border: 1px solid var(--line); color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .guest:hover { border-color: var(--red); }
+  .msg { font-size: 12px; padding: 9px 12px; border-radius: 8px; margin-bottom: 12px; display: none; }
+  .msg.err { display: block; background: rgba(229,57,53,.15); color: #ff8a80; border: 1px solid rgba(229,57,53,.4); }
+  .hidden { display: none !important; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--panel); border: 1px solid var(--red); border-radius: 8px;
+    padding: 10px 16px; font-size: 12px; z-index: 200; transition: transform .25s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== Phones ===== */
+  @media (max-width: 760px) {
+    .btn-cat .txt, .logo .name, .hide-sm { display: none; }
+    .bento, .row { grid-template-columns: repeat(2, 1fr); }
+    .foot-inner { grid-template-columns: 1fr 1fr; }
+    .foot-inner > div:first-child { grid-column: span 2; }
+    .user-btn .uname, .btn-signin .txt { display: none; }
+    .card .title { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header>
+  <button class="btn-cat" id="openCats">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span class="txt">Categories</span>
+  </button>
+
+  <a href="#/" class="logo">
+    <div class="logo-icon">P</div>
+    <div class="name">Play<span>Zone</span></div>
+  </a>
+
+  <div class="search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="opacity:.55"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" placeholder="Search titles, genres..." autocomplete="off">
+  </div>
+
+  <div class="spacer"></div>
+
+  <button class="icon-btn hide-sm" title="Random game" id="randomBtn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+  </button>
+  <a href="#/all" class="icon-btn hide-sm" title="All games">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  </a>
+  <a href="#/recent" class="icon-btn hide-sm" title="Recently played">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+  </a>
+
+  <!-- shown when signed out -->
+  <button class="btn-signin" id="signinBtn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    <span class="txt">Sign In</span>
+  </button>
+
+  <!-- shown when signed in -->
+  <div class="user" id="userBox">
+    <button class="user-btn" id="userBtn">
+      <div class="avatar" id="avatar">?</div>
+      <span class="uname" id="uname">Player</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="user-menu" id="userMenu">
+      <div class="who"><b id="menuName">Player</b><small id="menuSince"></small></div>
+      <button data-go="#/favorites">My Favorites</button>
+      <button data-go="#/recent">Recently Played</button>
+      <button data-go="#/all">All Games</button>
+      <button class="danger" id="signOut">Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== CATEGORIES DRAWER ========== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="logo"><div class="logo-icon">P</div><div>Play<span>Zone</span></div></div>
+    <button class="icon-btn" id="closeCats">✕</button>
+  </div>
+  <nav id="catList"></nav>
+</aside>
+
+<!-- ========== MAIN (pages get drawn in here) ========== -->
+<main id="view"></main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="foot-inner">
+    <div>
+      <div class="logo"><div class="logo-icon">P</div><div>Play<span>Zone</span></div></div>
+      <p>Free browser games. No downloads, just pick a game and play. Games provided by <a href="https://nite.games" target="_blank" rel="noopener noreferrer" style="display:inline;text-decoration:underline">Nite.Games</a>.</p>
+    </div>
+    <div>
+      <h4>Games</h4>
+      <a href="#/all">All Games</a>
+      <a href="#/cat/racing">Racing</a>
+      <a href="#/cat/2player">2 Player</a>
+    </div>
+    <div>
+      <h4>Account</h4>
+      <a href="#" id="footSignIn">Sign In</a>
+      <a href="#" id="footSignUp">Create Account</a>
+      <a href="#/favorites">My Favorites</a>
+    </div>
+    <div>
+      <h4>More</h4>
+      <a href="#/recent">Recently Played</a>
+      <a href="#" id="footRandom">Random Game</a>
+    </div>
+  </div>
+  <div class="copy">© <span id="year"></span> PlayZone. All rights reserved.</div>
+</footer>
+
+<!-- ========== SIGN IN / SIGN UP MODAL ========== -->
+<div class="modal-wrap" id="authModal">
+  <div class="modal">
+    <button class="close" id="closeAuth">✕</button>
+    <div class="logo"><div class="logo-icon">P</div><div>Play<span>Zone</span></div></div>
+    <p class="sub" id="authSub">Sign in to save your favorite games</p>
+
+    <div class="tabs">
+      <button id="tabIn" class="active">Sign In</button>
+      <button id="tabUp">Sign Up</button>
+    </div>
+
+    <div class="msg" id="authMsg"></div>
+
+    <!-- Sign in form -->
+    <form id="formIn">
+      <div class="field">
+        <label>Username</label>
+        <div class="box"><input id="inUser" autocomplete="username" placeholder="Enter your username"></div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="box">
+          <input id="inPass" type="password" autocomplete="current-password" placeholder="Enter your password">
+          <button type="button" class="eye">SHOW</button>
+        </div>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="remember" checked> Remember me</label>
+        <a href="#" id="forgot">Forgot password?</a>
+      </div>
+      <button class="submit" type="submit">Sign In</button>
+    </form>
+
+    <!-- Sign up form -->
+    <form id="formUp" class="hidden">
+      <div class="field">
+        <label>Username</label>
+        <div class="box"><input id="upUser" autocomplete="username" placeholder="3-16 letters or numbers" maxlength="16"></div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="box">
+          <input id="upPass" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+          <button type="button" class="eye">SHOW</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <div class="box">
+          <input id="upPass2" type="password" autocomplete="new-password" placeholder="Type it again">
+          <button type="button" class="eye">SHOW</button>
+        </div>
+      </div>
+      <button class="submit" type="submit" style="margin-top:6px">Create Account</button>
+    </form>
+
+    <div class="or">or</div>
+    <button class="guest" id="guestBtn">Continue as Guest</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // =====================================================================
+  //  GAMES LIST
+  //  To add a game: copy a line and change the slug (the part after
+  //  nite.games/embed/), the name, the picture link and its categories.
+  //  badge can be "HOT", "TOP" or left out.
+  // =====================================================================
+  const IMG = "https://pub-c77eb84ebd5c408aa81bb7f3302cac57.r2.dev/attached_assets/game_icons/";
+  const GAMES = [
+    { slug: "escaping-the-prison",  name: "Escaping the Prison",   img: IMG + "escaping-the-prison.webp",  cats: ["adventure", "puzzle"] },
+    { slug: "hill-climb-racing",    name: "Hill Climb Racing",     img: IMG + "hill-climb-racing.webp",    cats: ["racing"] },
+    { slug: "fleeing-the-complex",  name: "Fleeing the Complex",   img: IMG + "fleeing-the-complex.webp",  cats: ["adventure", "puzzle"] },
+    { slug: "gunspin",              name: "Gunspin",               img: IMG + "gunspin.webp",              cats: ["action", "skill"] },
+    { slug: "breaking-the-bank",    name: "Breaking the Bank",     img: IMG + "breaking-the-bank.webp",    cats: ["adventure", "puzzle"] },
+    { slug: "10-minutes-till-dawn", name: "10 Minutes till Dawn",  img: IMG + "10-minutes-till-dawn.webp", cats: ["action", "horror"] },
+    { slug: "bob-the-robber",       name: "Bob the Robber",        img: IMG + "bob-the-robber.webp",       cats: ["adventure", "puzzle"] },
+    { slug: "basket-bros",          name: "Basket Bros",           img: IMG + "basket-bros.webp",          cats: ["sports", "2player"] },
+    { slug: "tag",                  name: "Tag",                   img: IMG + "tag.webp",                  cats: ["2player", "skill"] },
+    { slug: "neon-hill-rider",      name: "Neon Hill Rider",       img: IMG + "neon-hill-rider.webp",      cats: ["racing", "skill"] },
+    { slug: "boxing-physics-2",     name: "Boxing Physics 2",      img: IMG + "boxing-physics-2.webp",     cats: ["2player", "sports", "action"] },
+    { slug: "sarventes-mid-fight-masses-mod", name: "Sarvente's Mid-Fight Masses", img: IMG + "sarventes-mid-fight-masses-mod.webp", cats: ["music"] },
+    { slug: "stunt-car-challenge-3", name: "Stunt Car Challenge 3", img: IMG + "stunt-car-challenge-3.webp", cats: ["racing"] },
+    { slug: "bacon-may-die",        name: "Bacon May Die",         img: IMG + "bacon-may-die.webp",        cats: ["action"] },
+    { slug: "moto-x3m-3",           name: "Moto X3M 3",            img: IMG + "moto-x3m-3.webp",           cats: ["racing", "skill"], badge: "HOT" },
+    { slug: "magikom",              name: "Magikom",               img: IMG + "magikom.webp",              cats: ["action", "adventure"] },
+    { slug: "fnaf",                 name: "Five Nights at Freddy's", img: IMG + "Five%20Nights%20at%20Freddy's.webp", cats: ["horror", "adventure"] },
+    { slug: "drift-hunters",        name: "Drift Hunters",         img: IMG + "DriftHunters.webp",         cats: ["racing"] },
+    { slug: "minecraft",            name: "Minecraft",             img: IMG + "Minecraft.webp",            cats: ["adventure", "sim"] },
+    { slug: "geometry-dash",        name: "Geometry Dash",         img: IMG + "Geometry%20Dash.webp",      cats: ["skill", "music"] },
+    { slug: "among-us",             name: "Among Us",              img: IMG + "Among%20Us.webp",           cats: ["2player", "adventure"] },
+    { slug: "soccer-skills-world-cup", name: "Soccer Skills World Cup", img: IMG + "Soccer%20Skills%20World%20Cup.webp", cats: ["sports"] },
+    { slug: "bitlife",              name: "BitLife",               img: IMG + "Bitlife.webp",              cats: ["sim"], badge: "TOP" },
+    { slug: "retro-bowl",           name: "Retro Bowl",            img: IMG + "Retro%20Bowl.webp",         cats: ["sports"] },
+    { slug: "kick-the-buddy-2",     name: "Kick the Buddy 2",      img: IMG + "Kick%20the%20Buddy.webp",   cats: ["action", "sim"] },
+    { slug: "cookie-clicker",       name: "Cookie Clicker",        img: IMG + "Cookie%20Clicker.webp",     cats: ["sim"], badge: "TOP" },
+    { slug: "block-blast",          name: "Block Blast",           img: IMG + "Block%20Blast.webp",        cats: ["puzzle"] },
+    { slug: "amaze",                name: "Amaze",                 img: IMG + "Amaze.webp",                cats: ["puzzle", "skill"] },
+    { slug: "basketball-stars",     name: "Basketball Stars",      img: IMG + "Basketball%20Stars.webp",   cats: ["sports", "2player"], badge: "HOT" },
+    { slug: "solar-smash",          name: "Solar Smash",           img: IMG + "solar-smash.webp",          cats: ["sim", "action"] },
+    { slug: "moto-x3m-winter",      name: "Moto X3M Winter",       img: IMG + "moto-x3m-winter.webp",      cats: ["racing", "skill"] }
+  ];
+
+  // Categories: [id, emoji, name]
+  const CATEGORIES = [
+    ["action",    "⚔️", "Action Games"],
+    ["2player",   "👥", "2 Player Games"],
+    ["racing",    "🏁", "Racing & Car Games"],
+    ["sports",    "🏆", "Sports Games"],
+    ["adventure", "🧭", "Adventure Games"],
+    ["puzzle",    "🧩", "Puzzle Games"],
+    ["skill",     "🎯", "Skill Games"],
+    ["sim",       "🍪", "Clicker & Simulation"],
+    ["music",     "🎵", "Music Games"],
+    ["horror",    "👻", "Horror Games"]
+  ];
+
+  // Top Picks big grid. Spots 3 and 6 are the big cards.
+  const TOP_PICKS = ["retro-bowl", "geometry-dash", "minecraft", "among-us", "fnaf",
+                     "drift-hunters", "moto-x3m-3", "basketball-stars", "cookie-clicker", "bitlife"];
+
+  const $ = id => document.getElementById(id);
+  const bySlug = Object.fromEntries(GAMES.map(g => [g.slug, g]));
+  const catName = id => (CATEGORIES.find(c => c[0] === id) || [])[2] || id;
+  const gamesIn = id => GAMES.filter(g => g.cats.includes(id));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ===== Small helpers for saving stuff =====
+  const store = {
+    get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+    set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} },
+    del(key) { try { localStorage.removeItem(key); sessionStorage.removeItem(key); } catch {} }
+  };
+
+  let toastTimer;
+  function toast(text) {
+    $("toast").textContent = text;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+  }
+
+  // ===== Cards =====
+  function card(g, extraClass = "", badge = g.badge) {
+    return `<a href="#/game/${g.slug}" class="card ${extraClass}" title="${esc(g.name)}">
+      <div class="fallback">${esc(g.name)}</div>
+      <img src="${g.img}" alt="${esc(g.name)}" loading="lazy" onerror="this.remove()">
+      ${badge ? `<span class="badge ${badge === "TOP" ? "top" : ""}">${badge === "TOP" ? "★ TOP" : "🔥 HOT"}</span>` : ""}
+      <div class="title">${esc(g.name)}</div>
+    </a>`;
+  }
+  function grid(list, empty) {
+    return list.length
+      ? `<div class="grid">${list.map(g => card(g)).join("")}</div>`
+      : `<div class="empty-state">${empty}</div>`;
+  }
+  function pageHead(title) {
+    return `<div class="section-head">
+      <div class="section-title page-title"><span class="dot"></span>${title}</div>
+      <a href="#/" class="view-all">← Back to home</a>
+    </div>`;
+  }
+
+  // ===== Pages =====
+  function homePage() {
+    const name = currentUser();
+    const picks = TOP_PICKS.map(s => bySlug[s]).filter(Boolean);
+    let html = name ? `<div class="welcome">👋 Welcome back, <b>${esc(name)}</b>! Pick a game and start playing.</div>` : "";
+
+    const recent = getRecent().map(s => bySlug[s]).filter(Boolean).slice(0, 4);
+    if (recent.length) {
+      html += `<section class="section">
+        <div class="section-head">
+          <div class="section-title"><span class="dot"></span>🕒 Continue Playing</div>
+          <a href="#/recent" class="view-all">View all recently played →</a>
+        </div>
+        <div class="row">${recent.map(g => card(g)).join("")}</div>
+      </section>`;
+    }
+
+    html += `<section class="section">
+      <div class="section-head">
+        <div class="section-title"><span class="dot"></span>⭐ Top Picks for You</div>
+        <a href="#/all" class="view-all">View all online games →</a>
+      </div>
+      <div class="bento">${picks.map((g, i) => card(g, i === 2 || i === 5 ? "big" : "")).join("")}</div>
+    </section>`;
+
+    html += CATEGORIES.map(([id, emoji, cname]) => {
+      const list = gamesIn(id);
+      if (!list.length) return "";
+      return `<section class="section">
+        <div class="section-head">
+          <div class="section-title"><span class="dot"></span>${emoji} ${cname}</div>
+          <a href="#/cat/${id}" class="view-all">View all ${cname.toLowerCase()} →</a>
+        </div>
+        <div class="row">${list.slice(0, 4).map(g => card(g)).join("")}</div>
+      </section>`;
+    }).join("");
+
+    html += `<section class="section">
+      <div class="section-head"><div class="section-title"><span class="dot"></span>Explore More Genres</div></div>
+      <div class="genres">${CATEGORIES.map(([id, e, n]) =>
+        `<a href="#/cat/${id}" class="genre"><span>${e}</span>${n}<span class="count">${gamesIn(id).length}</span></a>`).join("")}</div>
+    </section>`;
+    return html;
+  }
+
+  function gamePage(slug) {
+    const g = bySlug[slug];
+    if (!g) return pageHead("Game not found") + `<div class="empty-state">That game doesn't exist.</div>`;
+    addRecent(slug);
+    const fav = getFavs().includes(slug);
+    const more = GAMES.filter(x => x !== g && x.cats.some(c => g.cats.includes(c))).slice(0, 8);
+    return `
+      <div class="player-top">
+        <a href="#/" class="pill">← Back</a>
+        <h1>${esc(g.name)}</h1>
+        <button class="pill ${fav ? "on" : ""}" id="favBtn">${fav ? "★ Favorited" : "☆ Favorite"}</button>
+        <button class="pill" id="fullBtn">⛶ Fullscreen</button>
+      </div>
+      <div class="player">
+        <iframe id="gameFrame" src="https://nite.games/embed/${g.slug}" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen></iframe>
+      </div>
+      <p class="credit"><a href="https://nite.games/game/${g.slug}" target="_blank" rel="noopener noreferrer">Play more free games on Nite.Games</a></p>
+      <div class="tags">${g.cats.map(c => `<a href="#/cat/${c}">${esc(catName(c))}</a>`).join("")}</div>
+      <section class="section">
+        <div class="section-head"><div class="section-title"><span class="dot"></span>More Games Like This</div></div>
+        ${grid(more, "")}
+      </section>`;
+  }
+
+  // ===== Router (the part after # in the address picks the page) =====
+  function route() {
+    const hash = location.hash.replace(/^#\/?/, "");
+    const [page, arg = ""] = hash.split("/");
+    const view = $("view");
+    if (page !== "search") $("search").value = "";
+
+    if (page === "game") view.innerHTML = gamePage(decodeURIComponent(arg));
+    else if (page === "cat") {
+      const c = CATEGORIES.find(c => c[0] === arg);
+      view.innerHTML = pageHead(c ? `${c[1]} ${c[2]}` : "Category") + grid(gamesIn(arg), "No games in this category yet.");
+    }
+    else if (page === "all") view.innerHTML = pageHead(`🎮 All Games (${GAMES.length})`) + grid(GAMES, "");
+    else if (page === "recent") view.innerHTML = pageHead("🕒 Recently Played") +
+      grid(getRecent().map(s => bySlug[s]).filter(Boolean), "You haven't played anything yet. Pick a game!");
+    else if (page === "favorites") {
+      view.innerHTML = pageHead("★ My Favorites") + (isGuestOrOut()
+        ? `<div class="empty-state">Sign in to save your favorite games.</div>`
+        : grid(getFavs().map(s => bySlug[s]).filter(Boolean), "No favorites yet. Press ☆ Favorite on a game to add it here."));
+    }
+    else if (page === "search") {
+      const q = decodeURIComponent(arg).trim().toLowerCase();
+      const list = GAMES.filter(g => g.name.toLowerCase().includes(q) || g.cats.some(c => catName(c).toLowerCase().includes(q)));
+      view.innerHTML = pageHead(`🔍 Results for "${esc(q)}"`) + grid(list, "No games found. Try another word.");
+    }
+    else view.innerHTML = homePage();
+
+    window.scrollTo(0, 0);
+    bindGameButtons();
+  }
+  window.addEventListener("hashchange", route);
+
+  function bindGameButtons() {
+    const favBtn = $("favBtn"), fullBtn = $("fullBtn");
+    if (fullBtn) fullBtn.onclick = () => {
+      const f = $("gameFrame");
+      (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f);
+    };
+    if (favBtn) favBtn.onclick = () => {
+      if (isGuestOrOut()) { toast("Sign in to save favorites"); openAuth("in"); return; }
+      const slug = location.hash.split("/").pop();
+      const favs = getFavs();
+      const on = !favs.includes(slug);
+      saveFavs(on ? [slug, ...favs] : favs.filter(s => s !== slug));
+      favBtn.classList.toggle("on", on);
+      favBtn.textContent = on ? "★ Favorited" : "☆ Favorite";
+      toast(on ? "Added to favorites" : "Removed from favorites");
+    };
+  }
+
+  // ===== Search / random =====
+  let searchTimer;
+  $("search").addEventListener("input", e => {
+    clearTimeout(searchTimer);
+    const q = e.target.value.trim();
+    searchTimer = setTimeout(() => {
+      if (q) location.hash = "#/search/" + encodeURIComponent(q);
+      else if (location.hash.startsWith("#/search")) location.hash = "#/";
+    }, 250);
+  });
+  function randomGame() {
+    location.hash = "#/game/" + GAMES[Math.floor(Math.random() * GAMES.length)].slug;
+  }
+  $("randomBtn").onclick = randomGame;
+  $("footRandom").onclick = e => { e.preventDefault(); randomGame(); };
+
+  // ===== Categories drawer =====
+  $("catList").innerHTML =
+    `<a href="#/"><span class="emoji">🏠</span>Home</a>
+     <a href="#/all"><span class="emoji">🎮</span>All Games<span class="count">${GAMES.length}</span></a>
+     <a href="#/recent"><span class="emoji">🕒</span>Recently Played</a>
+     <a href="#/favorites"><span class="emoji">★</span>My Favorites</a>` +
+    CATEGORIES.map(([id, e, n]) =>
+      `<a href="#/cat/${id}"><span class="emoji">${e}</span>${n}<span class="count">${gamesIn(id).length}</span></a>`).join("");
+
+  function setDrawer(open) {
+    $("drawer").classList.toggle("open", open);
+    $("overlay").classList.toggle("open", open);
+  }
+  $("openCats").onclick = () => setDrawer(true);
+  $("closeCats").onclick = () => setDrawer(false);
+  $("overlay").onclick = () => setDrawer(false);
+  $("catList").addEventListener("click", e => { if (e.target.closest("a")) setDrawer(false); });
+  $("year").textContent = new Date().getFullYear();
+
+  // ===== Accounts (saved in this browser with localStorage) =====
+  // passwords are hashed, never saved as plain text
+  async function hash(text) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pz:" + text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch {
+      let h = 0;
+      for (const c of "pz:" + text) h = (h * 31 + c.charCodeAt(0)) | 0;
+      return "x" + h;
+    }
+  }
+
+  function getUsers() { return store.get("pz_users", {}); }
+  function currentUser() {
+    try { return localStorage.getItem("pz_session") || sessionStorage.getItem("pz_session"); } catch { return null; }
+  }
+  function isGuestOrOut() {
+    const name = currentUser();
+    return !name || !getUsers()[name.toLowerCase()];
+  }
+  function startSession(name, remember) {
+    try {
+      if (remember) localStorage.setItem("pz_session", name);
+      else sessionStorage.setItem("pz_session", name);
+    } catch {}
+  }
+
+  // recently played + favorites are saved per account
+  const userKey = () => (currentUser() || "guest").toLowerCase();
+  const getRecent = () => store.get("pz_recent_" + userKey(), []);
+  function addRecent(slug) {
+    store.set("pz_recent_" + userKey(), [slug, ...getRecent().filter(s => s !== slug)].slice(0, 20));
+  }
+  const getFavs = () => store.get("pz_fav_" + userKey(), []);
+  const saveFavs = list => store.set("pz_fav_" + userKey(), list);
+
+  function showMsg(text) {
+    $("authMsg").textContent = text;
+    $("authMsg").className = "msg err";
+  }
+  function clearMsg() { $("authMsg").className = "msg"; }
+
+  function openAuth(mode = "in") {
+    switchTab(mode);
+    $("authModal").classList.add("open");
+    setTimeout(() => (mode === "in" ? $("inUser") : $("upUser")).focus(), 50);
+  }
+  function closeAuth() { $("authModal").classList.remove("open"); clearMsg(); }
+
+  function switchTab(mode) {
+    const isIn = mode === "in";
+    $("tabIn").classList.toggle("active", isIn);
+    $("tabUp").classList.toggle("active", !isIn);
+    $("formIn").classList.toggle("hidden", !isIn);
+    $("formUp").classList.toggle("hidden", isIn);
+    $("authSub").textContent = isIn ? "Sign in to save your favorite games" : "Make a free account in seconds";
+    clearMsg();
+  }
+
+  $("signinBtn").onclick = () => openAuth("in");
+  $("footSignIn").onclick = e => { e.preventDefault(); openAuth("in"); };
+  $("footSignUp").onclick = e => { e.preventDefault(); openAuth("up"); };
+  $("closeAuth").onclick = closeAuth;
+  $("authModal").onclick = e => { if (e.target === $("authModal")) closeAuth(); };
+  $("tabIn").onclick = () => switchTab("in");
+  $("tabUp").onclick = () => switchTab("up");
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeAuth(); setDrawer(false); $("userMenu").classList.remove("open"); }
+  });
+
+  // show / hide password buttons
+  document.querySelectorAll(".eye").forEach(btn => {
+    btn.onclick = () => {
+      const input = btn.previousElementSibling;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "HIDE" : "SHOW";
+    };
+  });
+
+  $("forgot").onclick = e => {
+    e.preventDefault();
+    showMsg("Accounts are saved on this computer only. If you forgot your password, make a new account.");
+  };
+
+  // after signing in/out, redraw header and page
+  function afterAuthChange() { renderUser(); route(); }
+
+  // Sign up
+  $("formUp").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("upUser").value.trim();
+    const pass = $("upPass").value;
+    const users = getUsers();
+
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) return showMsg("Username must be 3-16 letters, numbers or _");
+    if (users[name.toLowerCase()]) return showMsg("That username is taken.");
+    if (pass.length < 6) return showMsg("Password must be at least 6 characters.");
+    if (pass !== $("upPass2").value) return showMsg("Passwords don't match.");
+
+    users[name.toLowerCase()] = { name, pass: await hash(pass), created: Date.now() };
+    store.set("pz_users", users);
+    startSession(name, true);
+    $("formUp").reset();
+    closeAuth();
+    afterAuthChange();
+    toast(`Welcome to PlayZone, ${name}!`);
+  };
+
+  // Sign in
+  $("formIn").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("inUser").value.trim();
+    const pass = $("inPass").value;
+    if (!name || !pass) return showMsg("Enter your username and password.");
+
+    const user = getUsers()[name.toLowerCase()];
+    if (!user || user.pass !== await hash(pass)) return showMsg("Wrong username or password.");
+
+    startSession(user.name, $("remember").checked);
+    $("formIn").reset();
+    closeAuth();
+    afterAuthChange();
+    toast(`Welcome back, ${user.name}!`);
+  };
+
+  // Guest
+  $("guestBtn").onclick = () => {
+    const name = "Guest" + Math.floor(1000 + Math.random() * 9000);
+    try { sessionStorage.setItem("pz_session", name); } catch {}
+    closeAuth();
+    afterAuthChange();
+    toast(`Playing as ${name}`);
+  };
+
+  // Sign out
+  $("signOut").onclick = () => {
+    store.del("pz_session");
+    $("userMenu").classList.remove("open");
+    afterAuthChange();
+    toast("Signed out");
+  };
+
+  // user dropdown
+  $("userBtn").onclick = e => { e.stopPropagation(); $("userMenu").classList.toggle("open"); };
+  document.addEventListener("click", e => { if (!e.target.closest(".user")) $("userMenu").classList.remove("open"); });
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    location.hash = b.dataset.go;
+    $("userMenu").classList.remove("open");
+  });
+
+  // Update header for signed in / signed out
+  function renderUser() {
+    const name = currentUser();
+    const signedIn = !!name;
+    $("signinBtn").classList.toggle("hidden", signedIn);
+    $("userBox").classList.toggle("show", signedIn);
+    if (!signedIn) return;
+
+    const user = getUsers()[name.toLowerCase()];
+    $("avatar").textContent = name[0].toUpperCase();
+    $("uname").textContent = name;
+    $("menuName").textContent = name;
+    $("menuSince").textContent = user
+      ? "Member since " + new Date(user.created).toLocaleDateString()
+      : "Guest account (not saved)";
+  }
+
+  renderUser();
+  route();
+</script>
+</body>
+</html>
