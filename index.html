@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>tedweb</title>
+<title>TedWeb - Free Online Games</title>
 <style>
   /* ===== Change the site name/colors here ===== */
   :root {
@@ -350,8 +350,8 @@
   </button>
 
   <a href="#/" class="logo">
-    <div class="logo-icon">P</div>
-    <div class="name">Play<span>Zone</span></div>
+    <div class="logo-icon">T</div>
+    <div class="name">Ted<span>Web</span></div>
   </a>
 
   <div class="search">
@@ -398,7 +398,7 @@
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
-    <div class="logo"><div class="logo-icon">P</div><div>Play<span>Zone</span></div></div>
+    <div class="logo"><div class="logo-icon">T</div><div>Ted<span>Web</span></div></div>
     <button class="icon-btn" id="closeCats">✕</button>
   </div>
   <nav id="catList"></nav>
@@ -411,7 +411,7 @@
 <footer>
   <div class="foot-inner">
     <div>
-      <div class="logo"><div class="logo-icon">P</div><div>Play<span>Zone</span></div></div>
+      <div class="logo"><div class="logo-icon">T</div><div>Ted<span>Web</span></div></div>
       <p>Free browser games. No downloads, just pick a game and play. Games provided by <a href="https://nite.games" target="_blank" rel="noopener noreferrer" style="display:inline;text-decoration:underline">Nite.Games</a>.</p>
     </div>
     <div>
@@ -432,14 +432,14 @@
       <a href="#" id="footRandom">Random Game</a>
     </div>
   </div>
-  <div class="copy">© <span id="year"></span> PlayZone. All rights reserved.</div>
+  <div class="copy">© <span id="year"></span> TedWeb. All rights reserved.</div>
 </footer>
 
 <!-- ========== SIGN IN / SIGN UP MODAL ========== -->
 <div class="modal-wrap" id="authModal">
   <div class="modal">
     <button class="close" id="closeAuth">✕</button>
-    <div class="logo"><div class="logo-icon">P</div><div>Play<span>Zone</span></div></div>
+    <div class="logo"><div class="logo-icon">T</div><div>Ted<span>Web</span></div></div>
     <p class="sub" id="authSub">Sign in to save your favorite games</p>
 
     <div class="tabs">
@@ -538,26 +538,81 @@
     { slug: "amaze",                name: "Amaze",                 img: IMG + "Amaze.webp",                cats: ["puzzle", "skill"] },
     { slug: "basketball-stars",     name: "Basketball Stars",      img: IMG + "Basketball%20Stars.webp",   cats: ["sports", "2player"], badge: "HOT" },
     { slug: "solar-smash",          name: "Solar Smash",           img: IMG + "solar-smash.webp",          cats: ["sim", "action"] },
-    { slug: "moto-x3m-winter",      name: "Moto X3M Winter",       img: IMG + "moto-x3m-winter.webp",      cats: ["racing", "skill"] }
+    { slug: "moto-x3m-winter",      name: "Moto X3M Winter",       img: IMG + "moto-x3m-winter.webp",      cats: ["racing", "skill"] },
+
+    // ----- 50 most popular games from the Nite.Games embed portal -----
+    { slug: "cuphead", name: "Cuphead", img: IMG + "Cuphead.webp", cats: ["retro", "action"], badge: "HOT" },
+    { slug: "skate-3", name: "Skate 3", img: "https://nite.games/skate-3.webp", cats: ["sports", "action"] },
+    { slug: "gta-advanced", name: "GTA Advanced", img: IMG + "Grand%20Theft%20Auto%20Advanced.webp", cats: ["adventure", "retro", "action"] },
+    { slug: "hollow-knight", name: "Hollow Knight", img: IMG + "Hollow%20Knight.webp", cats: ["adventure"] },
+    { slug: "csgo-surf", name: "CSGO Surf", img: "https://nite.games/csgo-surf.webp", cats: ["action", "sports"] },
+    { slug: "cod-zombies", name: "COD Zombies", img: IMG + "COD%20Zombies.webp", cats: ["shooter", "action", "2player"] },
+    { slug: "subway-surfers", name: "Subway Surfers", img: IMG + "Subway%20Surfers.webp", cats: ["casual"], badge: "HOT" },
+    { slug: "granny", name: "Granny", img: IMG + "Granny.webp", cats: ["action", "horror"] },
+    { slug: "doom", name: "DOOM", img: IMG + "Doom.webp", cats: ["shooter", "retro"] },
+    { slug: "deltarune", name: "Deltarune", img: IMG + "Deltarune.webp", cats: ["adventure", "retro"] },
+    { slug: "ultrakill", name: "ULTRAKILL", img: IMG + "ULTRAKILL.webp", cats: ["shooter", "action"] },
+    { slug: "plants-vs-zombies", name: "Plants vs. Zombies", img: IMG + "Plants%20vs.%20Zombies.webp", cats: ["action", "casual"] },
+    { slug: "raft", name: "Raft", img: IMG + "Raft.webp", cats: ["adventure"] },
+    { slug: "armed-forces", name: "Armed Forces", img: IMG + "Armed%20Forces.webp", cats: ["shooter", "action"] },
+    { slug: "hole-io", name: "Hole.io", img: IMG + "Hole.io.webp", cats: ["2player", "casual"] },
+    { slug: "squid-game", name: "Squid Game", img: IMG + "Squid%20Game.webp", cats: ["action"] },
+    { slug: "hotline-miami", name: "Hotline Miami", img: IMG + "Hotline%20Miami%20Logo.webp", cats: ["action"] },
+    { slug: "moto-x3m", name: "Moto X3M", img: IMG + "Moto%20X3M.webp", cats: ["racing", "skill"] },
+    { slug: "deadshot", name: "Deadshot", img: IMG + "DeadShot.webp", cats: ["shooter", "action"] },
+    { slug: "stickman-hook", name: "Stickman Hook", img: IMG + "Stickman%20Hook.webp", cats: ["skill", "adventure"] },
+    { slug: "crossy-road", name: "Crossy Road", img: IMG + "Crossy%20Road.webp", cats: ["casual"] },
+    { slug: "backrooms", name: "Backrooms", img: IMG + "Backrooms.webp", cats: ["horror", "adventure"] },
+    { slug: "1v1-lol", name: "1v1.lol", img: IMG + "1v1.lol.webp", cats: ["2player", "shooter", "action"], badge: "TOP" },
+    { slug: "tony-hawks-pro-skater-4", name: "Tony Hawk's Pro Skater 4", img: IMG + "Tony%20Hawk's%20Pro%20Skater%204.webp", cats: ["sports", "retro"] },
+    { slug: "tanuki-sunset", name: "Tanuki Sunset", img: IMG + "Tanuki%20Sunset.webp", cats: ["racing", "casual"] },
+    { slug: "sling-drift", name: "Sling Drift", img: IMG + "Sling%20Drift.webp", cats: ["casual", "racing"] },
+    { slug: "polytrack", name: "PolyTrack", img: IMG + "PolyTrack.webp", cats: ["racing"] },
+    { slug: "madalin-stunt-cars-3", name: "Madalin Stunt Cars 3", img: IMG + "Madalin%20Stunt%20Cars%203.webp", cats: ["racing"] },
+    { slug: "street-fighter-2", name: "Street Fighter II", img: IMG + "Street%20Fighter%202.webp", cats: ["retro", "action", "2player"] },
+    { slug: "fruit-ninja", name: "Fruit Ninja", img: IMG + "Fruit%20Ninja.webp", cats: ["casual", "skill"] },
+    { slug: "super-hot", name: "Super Hot", img: IMG + "Super%20Hot.webp", cats: ["shooter", "action"] },
+    { slug: "ev-io", name: "Ev.io", img: IMG + "Ev.io.webp", cats: ["shooter", "2player"] },
+    { slug: "run-3", name: "Run 3", img: IMG + "Run%203.webp", cats: ["casual", "skill"] },
+    { slug: "doom-3", name: "Doom 3", img: IMG + "Doom%203.webp", cats: ["shooter", "horror"] },
+    { slug: "rerun", name: "Rerun", img: IMG + "Rerun.webp", cats: ["adventure", "action"] },
+    { slug: "candy-crush", name: "Candy Crush", img: IMG + "Candy%20Crush.webp", cats: ["puzzle", "casual"] },
+    { slug: "worlds-hardest-game", name: "Worlds Hardest Game", img: IMG + "Worlds%20Hard%20Game.webp", cats: ["puzzle", "skill"] },
+    { slug: "undertale", name: "Undertale", img: IMG + "Undertale.webp", cats: ["adventure", "retro"] },
+    { slug: "dinosaur-game", name: "Dinosaur Game", img: IMG + "Dinosaur%20Game.webp", cats: ["casual", "skill"] },
+    { slug: "earn-to-die", name: "Earn to Die", img: IMG + "Earn%20to%20Die.webp", cats: ["racing"] },
+    { slug: "raft-life", name: "Raft Life", img: IMG + "Raft%20Life.webp", cats: ["casual", "sim"] },
+    { slug: "my-friend-pedro", name: "My Friend Pedro", img: IMG + "My%20Friend%20Pedro.webp", cats: ["shooter", "action"] },
+    { slug: "red-ball-4", name: "Red Ball 4", img: IMG + "Red%20Ball%204.webp", cats: ["adventure", "skill"] },
+    { slug: "drive-mad", name: "Drive Mad", img: IMG + "Drive%20Mad.webp", cats: ["racing", "skill"] },
+    { slug: "kour", name: "Kour", img: IMG + "Kour.webp", cats: ["shooter", "2player"] },
+    { slug: "brain-test-tricky-puzzles", name: "Brain Test Tricky Puzzles", img: IMG + "Brain%20Test%20Tricky%20Puzzles.webp", cats: ["puzzle"] },
+    { slug: "super-mario", name: "Super Mario Bros", img: IMG + "Super%20Mario.webp", cats: ["retro", "adventure"] },
+    { slug: "adventure-capitalist", name: "Adventure Capitalist", img: IMG + "Adventure%20Capitalist.webp", cats: ["sim"] },
+    { slug: "tomb-of-the-mask", name: "Tomb of the Mask", img: IMG + "Tomb%20of%20the%20Mask.webp", cats: ["casual", "skill"] },
+    { slug: "tetris", name: "Tetris", img: IMG + "Tetris.webp", cats: ["puzzle", "retro"] }
   ];
 
   // Categories: [id, emoji, name]
   const CATEGORIES = [
     ["action",    "⚔️", "Action Games"],
-    ["2player",   "👥", "2 Player Games"],
+    ["shooter",   "🔫", "Shooting Games"],
+    ["2player",   "👥", "2 Player & Multiplayer"],
     ["racing",    "🏁", "Racing & Car Games"],
     ["sports",    "🏆", "Sports Games"],
     ["adventure", "🧭", "Adventure Games"],
     ["puzzle",    "🧩", "Puzzle Games"],
     ["skill",     "🎯", "Skill Games"],
+    ["casual",    "🕹️", "Casual Games"],
+    ["retro",     "👾", "Retro Games"],
     ["sim",       "🍪", "Clicker & Simulation"],
     ["music",     "🎵", "Music Games"],
     ["horror",    "👻", "Horror Games"]
   ];
 
   // Top Picks big grid. Spots 3 and 6 are the big cards.
-  const TOP_PICKS = ["retro-bowl", "geometry-dash", "minecraft", "among-us", "fnaf",
-                     "drift-hunters", "moto-x3m-3", "basketball-stars", "cookie-clicker", "bitlife"];
+  const TOP_PICKS = ["subway-surfers", "geometry-dash", "minecraft", "1v1-lol", "fnaf",
+                     "drift-hunters", "moto-x3m-3", "cuphead", "cookie-clicker", "bitlife"];
 
   const $ = id => document.getElementById(id);
   const bySlug = Object.fromEntries(GAMES.map(g => [g.slug, g]));
@@ -670,9 +725,26 @@
       </section>`;
   }
 
-  // ===== Router (the part after # in the address picks the page) =====
+  // ===== Router (the part after # picks the page) =====
+  // Links are handled here instead of by the browser, so the site also works
+  // inside editors like p5.js that add a <base> tag (which breaks "#" links).
+  let current = location.hash || "#/";
+  function go(h) {
+    current = h;
+    try { if (location.hash !== h) history.pushState(null, "", location.pathname + location.search + h); } catch {}
+    route();
+  }
+  window.addEventListener("popstate", () => { current = location.hash || "#/"; route(); });
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const h = a.getAttribute("href");
+    if (h.length > 1) go(h);
+  });
+
   function route() {
-    const hash = location.hash.replace(/^#\/?/, "");
+    const hash = current.replace(/^#\/?/, "");
     const [page, arg = ""] = hash.split("/");
     const view = $("view");
     if (page !== "search") $("search").value = "";
@@ -700,7 +772,6 @@
     window.scrollTo(0, 0);
     bindGameButtons();
   }
-  window.addEventListener("hashchange", route);
 
   function bindGameButtons() {
     const favBtn = $("favBtn"), fullBtn = $("fullBtn");
@@ -710,7 +781,7 @@
     };
     if (favBtn) favBtn.onclick = () => {
       if (isGuestOrOut()) { toast("Sign in to save favorites"); openAuth("in"); return; }
-      const slug = location.hash.split("/").pop();
+      const slug = current.split("/").pop();
       const favs = getFavs();
       const on = !favs.includes(slug);
       saveFavs(on ? [slug, ...favs] : favs.filter(s => s !== slug));
@@ -726,12 +797,12 @@
     clearTimeout(searchTimer);
     const q = e.target.value.trim();
     searchTimer = setTimeout(() => {
-      if (q) location.hash = "#/search/" + encodeURIComponent(q);
-      else if (location.hash.startsWith("#/search")) location.hash = "#/";
+      if (q) go("#/search/" + encodeURIComponent(q));
+      else if (current.startsWith("#/search")) go("#/");
     }, 250);
   });
   function randomGame() {
-    location.hash = "#/game/" + GAMES[Math.floor(Math.random() * GAMES.length)].slug;
+    go("#/game/" + GAMES[Math.floor(Math.random() * GAMES.length)].slug);
   }
   $("randomBtn").onclick = randomGame;
   $("footRandom").onclick = e => { e.preventDefault(); randomGame(); };
@@ -862,7 +933,7 @@
     $("formUp").reset();
     closeAuth();
     afterAuthChange();
-    toast(`Welcome to tedweb, ${name}!`);
+    toast(`Welcome to TedWeb, ${name}!`);
   };
 
   // Sign in
@@ -903,7 +974,7 @@
   $("userBtn").onclick = e => { e.stopPropagation(); $("userMenu").classList.toggle("open"); };
   document.addEventListener("click", e => { if (!e.target.closest(".user")) $("userMenu").classList.remove("open"); });
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
-    location.hash = b.dataset.go;
+    go(b.dataset.go);
     $("userMenu").classList.remove("open");
   });
 
